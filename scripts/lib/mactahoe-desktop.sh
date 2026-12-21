@@ -142,35 +142,11 @@ print_setup_summary() {
     'https://extensions.gnome.org/extension/6949/moveclock/' moveclock@kuvaus.org
   printf '\nInstall missing extensions using the links above, then enable them in Extensions.\n'
   printf 'After a new extension install, log out/in if needed and rerun the theme installer.\n'
-  printf '\nToshy — optional macOS-style keyboard shortcuts\n'
-  if [[ -f "${XDG_CONFIG_HOME:-${HOME}/.config}/toshy/toshy_config.py" ]]; then
-    printf '  Existing Toshy configuration found (service status not checked).\n'
-  else
-    printf '  No Toshy configuration found. To start its interactive installer:\n'
-    printf '    bash %q\n' "${ROOT_DIR}/scripts/install-toshy.sh"
-    printf '  Or add --install-toshy to the deploy/refresh command.\n'
-  fi
-  printf '  Upstream instructions: https://github.com/RedBearAK/Toshy#how-to-install\n'
-  printf '  On GNOME Wayland, enable ONE supported window-focus extension:\n'
-  printf '    Xremap: https://extensions.gnome.org/extension/5060/xremap/\n'
-  printf '    Window Calls Extended: https://extensions.gnome.org/extension/4974/window-calls-extended/\n'
-  printf '    Focused Window D-Bus: https://extensions.gnome.org/extension/5592/focused-window-d-bus/\n'
-  printf '  For the optional MX Keys S mapping, after installing Toshy:\n'
-  printf '    bash %q\n' "${ROOT_DIR}/scripts/configure-toshy-mx-keys-s.sh"
-  printf '    toshy-services-restart\n'
   printf '\nFully quit and reopen Firefox, Ghostty, and other themed apps to load new styles.\n'
 }
 
 finish_mactahoe_setup() {
-  local status=0
-  if [[ "${INSTALL_TOSHY:-no}" == 'yes' ]]; then
-    bash "${ROOT_DIR}/scripts/install-toshy.sh" || status=$?
-    if [[ "${status}" -ne 0 ]]; then
-      warn "Theme setup completed, but Toshy installation did not finish (exit ${status})."
-    fi
-  fi
-  if [[ "${SHOW_SUMMARY:-yes}" == 'yes' ]]; then
+  if [[ "${SHOW_SUMMARY:-yes}" == yes ]]; then
     print_setup_summary
   fi
-  return "${status}"
 }
