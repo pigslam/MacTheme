@@ -135,34 +135,18 @@ case "$1" in list) echo moveclock@kuvaus.org;; esac
         output = self.refresh(*flags)
         self.assertIn('Move Clock         [enabled]', output)
         self.assertIn('User Themes', output)
-        self.assertIn('--install-toshy', output)
-        self.assertIn('configure-toshy-mx-keys-s.sh', output)
+        self.assertNotIn('toshy', output.lower())
         self.assertNotIn('unexpected-network-access', output)
         self.assertNotIn('Next steps', self.refresh(*flags, '--no-summary'))
         self.stub('gnome-extensions', 'exit 1\n')
         self.assertIn('status unavailable outside a GNOME session', self.refresh(*flags))
         self.env['XDG_CONFIG_HOME'] = str(self.user / '.config')
         self.write('.config/toshy/toshy_config.py', '# already configured\n')
-        self.assertIn('Existing Toshy configuration found', self.refresh(*flags))
+        self.assertNotIn('toshy', self.refresh(*flags).lower())
 
-    def test_explicit_toshy_install_and_failure(self):
-        self.env['XDG_DATA_HOME'] = str(self.user / '.local/share')
-        self.stub('git', """dest="${@: -1}"
-cat > "$dest/setup_toshy.py" <<'MOCK'
-import os, sys
-from pathlib import Path
-assert sys.argv[1:] == ['install']
-Path(os.environ['TEST_CALLS']).write_text('mock Toshy install')
-MOCK
-""")
-        flags = ('--no-theme-files', '--no-gtk', '--no-desktop', '--no-firefox', '--no-thunderbird', '--no-flatpak', '--install-toshy', '--no-summary')
-        self.assertIn('Toshy installer finished', self.refresh(*flags))
-        self.assertEqual(self.calls.read_text(), 'mock Toshy install')
-        self.stub('git', 'exit 23\n')
-        result = subprocess.run(['bash', str(ROOT / 'scripts/refresh-mactahoe-profiles.sh'), *flags],
-                                env=self.env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        self.assertEqual(result.returncode, 23)
-        self.assertIn('Theme setup completed, but Toshy installation did not finish', result.stdout)
+    def test_disabled_toshy_flag(self):
+        flags = ('--no-theme-files', '--no-gtk', '--no-desktop', '--no-firefox', '--no-thunderbird', '--no-flatpak')
+        self.assertIn('User Themes', self.refresh(*flags, '--install-toshy'))
 
     def test_mx_keys_s_helper_adds_terminal_select_all_idempotently(self):
         names = [
