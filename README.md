@@ -55,117 +55,25 @@ Useful options:
 ./scripts/deploy-mactahoe.sh --no-flatpak
 ./scripts/deploy-mactahoe.sh --no-apply
 ./scripts/deploy-mactahoe.sh --gtk-all
-./scripts/deploy-mactahoe.sh --install-toshy
 ```
 
 Both deploy and refresh finish with an extension checklist: User Themes, Dash
 to Dock, AppIndicator, and Move Clock. It shows whether each is enabled,
 installed, missing, or unavailable to inspect, with installation links. It also
-lists optional Toshy setup and app restart steps. Use `--no-summary` to hide it.
+lists app restart steps. Use `--no-summary` to hide it.
 
-## macOS-Style Keyboard Shortcuts
+## Keyboard and Bash setup
 
-For macOS-style input behavior as well as appearance, use
-[Toshy](https://github.com/RedBearAK/toshy) as an optional companion to this
-theme. Toshy provides application-aware mappings for shortcuts such as
-`Cmd+A`, `Cmd+Z`, `Cmd+X`, `Cmd+C`, and `Cmd+V`, including the different
-behavior expected in terminal applications.
+Deploy and refresh skip Toshy. Legacy Toshy flags warn and continue.
+Existing keyboard mappings and services stay untouched. Standalone helpers
+remain in the repository for manual use.
 
-On Wayland GNOME, Toshy requires at least one supported GNOME Shell extension
-to identify the focused application:
-
-- [Xremap](https://extensions.gnome.org/extension/5060/xremap/)
-- [Window Calls Extended](https://extensions.gnome.org/extension/4974/window-calls-extended/)
-- [Focused Window D-Bus](https://extensions.gnome.org/extension/5592/focused-window-d-bus/)
-
-To download Toshy and launch its official interactive installer after theme
-setup, use `--install-toshy` with either deploy or refresh. You can also run it
-independently:
-
-```bash
-./scripts/install-toshy.sh
-```
-
-This downloads a fresh upstream checkout into
-`~/.local/share/mactheme/toshy-sources/` (or `$XDG_DATA_HOME/mactheme/toshy-sources/`)
-and runs `setup_toshy.py install`. The source is retained for inspection/retry.
-Run it in your desktop terminal: Toshy may request administrator access for
-packages and input rules, and may require logout or reboot. Its prompts remain
-interactive. Default theme runs do not download or install Toshy; even with
-`--no-apply`, an explicit `--install-toshy` still starts that separate installer.
-If Toshy fails, the completed theme setup remains and the command exits nonzero.
-The MX Keys S policy is a separate opt-in after installation.
-
-For the verified MX Keys S modifier mapping, see
-[Toshy MX Keys S Command/Windows Fix](#toshy-mx-keys-s-commandwindows-fix)
-below. The helper preserves existing screenshot mappings and preferences.
-
-Firefox and Thunderbird draw their own titlebar controls, so the deploy script
-installs a small `userChrome` override into detected profiles. Launch those apps
-once before deploying so their profiles exist, then restart them afterwards.
-
-## Toshy MX Keys S Command/Windows Fix
-
-Confirmed on Ramon and tested by the user on KVMBOx on October 9, 2026.
-A visible Toshy tray icon does not mean the keyboard has the intended mapping.
-The default Windows keyboard mapping reversed the desired Command/Super roles
-for this MX Keys S in its current keyboard mode.
-
-After installing Toshy and completing its desktop integration, run:
-
-```bash
-./scripts/configure-toshy-mx-keys-s.sh --restart
-```
-
-Or include it in theme setup:
-
-```bash
-./scripts/deploy-mactahoe.sh --toshy-mx-keys-s
-```
-
-Toshy must already be installed; this option does not install it. It is opt-in
-because the physical key codes depend on the keyboard's mode. With `--no-apply`,
-the deploy option writes the mapping but leaves restarting Toshy to you.
-Python 3 is required. The helper honors `XDG_CONFIG_HOME`.
-
-| Physical key in the verified keyboard mode | Input code | Result |
-| --- | --- | --- |
-| Ctrl | LEFT_CTRL | Ctrl |
-| Middle Start/Opt | LEFT_ALT | Linux Super/Windows |
-| Alt/Cmd beside the spacebar | LEFT_META | Toshy Command (RIGHT_CTRL) |
-
-The policy matches `Logitech USB Receiver` (Bolt) and `MX Keys S` (Bluetooth),
-ignoring case, in both ordinary apps and terminals. The generic receiver name
-can also match other Logitech keyboards; use this option only for this intended
-layout. Other keyboard names retain their existing mappings. Remote application
-contexts retain Toshy's existing behavior.
-
-The helper preserves the installed Toshy version and unrelated customizations.
-It adds a device helper and custom modmap in Toshy's editable slices, excludes
-this keyboard from six default Windows modifier maps, and adds a terminal-only
-`Cmd+A` → `Ctrl+Shift+A` rule for Select All. That extra rule is necessary
-because upstream Toshy intentionally leaves terminal `Cmd+A` unmapped while
-providing `Cmd+C` and `Cmd+V`. Preferences are unchanged: use automatic keyboard
-detection, with **Left Cmd is Super & Cmd** and **Left Opt is Super & Opt**
-disabled (the verified settings).
-
-Before writing, it validates the config and saves a timestamped, byte-for-byte
-backup in `toshy_config.py.mactheme-backups/` beside the config. Repeated runs
-make no changes when the mapping is already present. Missing expected maps or
-conflicting custom helper/map definitions cause it to stop for manual review.
-Toshy upgrades may remove the six exclusions outside editable slices; rerun
-this helper after upgrading to restore them without replacing the newer config.
-
-After restarting, test Alt/Cmd+A, Alt/Cmd+C, and Alt/Cmd+V, Start/Opt for the
-overview, and normal Ctrl behavior, including in a terminal. The terminal
-Select All rule targets Toshy's terminal context and therefore follows the
-focused-window classification supplied by the GNOME extension. If the keyboard
-mode or device changes, verify the emitted key codes before applying additional
-swaps.
-
-To undo, copy the desired timestamped backup over `toshy_config.py` in the Toshy
-config directory, then run `toshy-services-restart`. Do not restore an older full
-backup over a subsequently upgraded config without reviewing the differences.
+For a server or desktop, run `bash scripts/setup-bash.sh` as the target
+user. This independent step enables bracketed paste, a green user or red
+root prompt with blue path, and automatic ls and grep colors where no alias
+exists. It requires no desktop or sudo. Reconnect and verify
+`bind -v | grep enable-bracketed-paste`. Paste two lines together and
+confirm they wait for Enter. Ghostty colors belong on the client.
 
 ## Show Apps Button Position
 
@@ -222,8 +130,7 @@ Dash to Dock, AppIndicator, and Move Clock are configured only when their
 schemas are available. Move Clock is enabled/reloaded when GNOME recognizes
 it; missing extensions are reported and are not installed automatically.
 Use refresh's `--no-desktop` or deploy's `--no-apply` to skip these settings.
-Toshy installation is an explicit `--install-toshy` opt-in; the MX Keys S
-configuration remains a separate step.
+Theme installation skips Toshy.
 
 Fully quit and reopen Firefox and Ghostty after a refresh. Merely opening a
 new window in an existing process may retain the old styles.
