@@ -6,7 +6,6 @@ GTK_REPO="${ROOT_DIR}/vendor/MacTahoe-gtk-theme"
 GTK_THEME_DARK="MacTahoe-Dark"
 GTK_THEME_LIGHT="MacTahoe-Light"
 MODE="dark"
-INSTALL_TOSHY="no"
 SHOW_SUMMARY="yes"
 REFRESH_GTK="yes"
 REFRESH_THEME_FILES="yes"
@@ -40,7 +39,6 @@ Options:
   --no-thunderbird           Do not modify Thunderbird profiles
   --flatpak                  Refresh known installed Flatpak theme access. Default
   --no-flatpak               Do not modify Flatpak overrides
-  --install-toshy           Run the optional upstream interactive Toshy installer afterward
   --no-summary              Hide the final extensions/keyboard setup guide
   --help                     Show this help
 EOF
@@ -293,7 +291,7 @@ while [[ $# -gt 0 ]]; do
       REFRESH_FLATPAK="no"
       shift
       ;;
-    --install-toshy) INSTALL_TOSHY="yes"; shift ;;
+    --install-toshy) warn "Skipping disabled Toshy option $1"; shift ;;
     --no-summary) SHOW_SUMMARY="no"; shift ;;
     --help|-h)
       usage
