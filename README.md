@@ -1,7 +1,23 @@
-# MacTahoe GNOME Theme Bundle
+# Bash setup and MacTahoe GNOME themes
 
-This workspace vendors the MacTahoe GTK, icon, and cursor themes and adds a
-single deploy script for GNOME systems.
+Run `bash scripts/setup.sh` as the intended user. It runs the same
+Bash setup on every host. A local GNOME X11 or Wayland session also gets
+the full default MacTahoe deployment. SSH (including X forwarding), text
+consoles, other desktops and unknown sessions skip all desktop work.
+Use `bash scripts/setup.sh --shell-only` to skip the desktop explicitly.
+For desktop prerequisites and theme-only customization see below.
+
+On a headless machine you can copy just `scripts/setup-bash.sh` and run
+`bash setup-bash.sh`. This is the exact same Bash step. No clone, desktop
+assets or GNOME packages are required. For example, from a trusted checkout
+on TheRidge with SSH access to AppBox, run:
+
+```bash
+ssh josh@appbox.lan 'bash -s' < scripts/setup-bash.sh
+```
+
+Reconnect to see the new prompt. Test the routing in a disposable home
+with `bash scripts/tests/test-setup.sh`.
 
 For the complete audit of post-install changes and the exact current-state
 ledger, see [POST-INSTALL-CUSTOMIZATIONS.md](POST-INSTALL-CUSTOMIZATIONS.md).
